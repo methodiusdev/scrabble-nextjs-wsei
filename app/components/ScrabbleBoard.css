@@ -1,0 +1,128 @@
+:root {
+  --cell-size: 40px;
+  --cell-border: #ccc;
+  --cell-bg: #fff;
+  --tile-bg: #f4e4c1;
+  --tile-text: #000;
+  --bonus-tw: #ff6b6b;
+  --bonus-dw: #ffa07a;
+  --bonus-tl: #4ecdc4;
+  --bonus-dl: #95e1d3;
+  --current-move: #ffe66d;
+}
+
+.scrabble-board {
+  display: grid;
+  grid-template-columns: repeat(15, var(--cell-size));
+  grid-template-rows: repeat(15, var(--cell-size));
+  gap: 1px;
+  background-color: var(--cell-border);
+  border: 2px solid #333;
+  margin: 0 auto;
+  width: fit-content;
+  padding: 1px;
+}
+
+.scrabble-cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  background-color: var(--cell-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: bold;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.scrabble-cell:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.scrabble-cell.bonus-TW {
+  background-color: var(--bonus-tw);
+  color: white;
+}
+
+.scrabble-cell.bonus-DW {
+  background-color: var(--bonus-dw);
+  color: white;
+}
+
+.scrabble-cell.bonus-TL {
+  background-color: var(--bonus-tl);
+  color: white;
+}
+
+.scrabble-cell.bonus-DL {
+  background-color: var(--bonus-dl);
+  color: white;
+}
+
+.scrabble-tile {
+  background-color: var(--tile-bg);
+  color: var(--tile-text);
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.scrabble-tile .letter-value {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 0.5rem;
+  color: #666;
+}
+
+.scrabble-tile.current-move {
+  background-color: var(--current-move);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --cell-size: 30px;
+  }
+  
+  .scrabble-cell {
+    font-size: 0.6rem;
+  }
+  
+  .scrabble-tile {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --cell-size: 22px;
+  }
+  
+  .scrabble-cell {
+    font-size: 0.5rem;
+  }
+  
+  .scrabble-tile {
+    font-size: 0.8rem;
+  }
+  
+  .scrabble-tile .letter-value {
+    font-size: 0.4rem;
+  }
+}
