@@ -126,3 +126,44 @@
     font-size: 0.4rem;
   }
 }
+
+.draggable-tile {
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.draggable-tile:hover {
+  transform: scale(1.05);
+}
+
+.draggable-tile.dragging {
+  opacity: 0.5;
+}
+
+.scrabble-cell.drag-over {
+  background-color: #ffe66d !important;
+  transform: scale(1.05);
+  box-shadow: 0 0 10px rgba(255, 230, 109, 0.8);
+  border: 2px solid #ffd700 !important;
+}
+
+.scrabble-tile.current-move {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { 
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 230, 109, 0.7);
+  }
+  50% { 
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(255, 230, 109, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .draggable-tile {
+    padding: 8px 12px;
+    font-size: 1rem;
+  }
+}

@@ -1,12 +1,13 @@
 import { 
   collection, 
+  addDoc, 
+  updateDoc, 
+  deleteDoc, 
   doc, 
-  getDocs, 
-  setDoc, 
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
+  getDocs,
+  getDoc,
+  query, 
+  where, 
   orderBy,
   limit
 } from 'firebase/firestore';
@@ -14,30 +15,46 @@ import { db } from './firebase';
 
 export async function saveGame(userId, gameData) {
   try {
-    const gameRef = doc(db, 'games', `${userId}_${Date.now()}`);
-    
-    await setDoc(gameRef, {
+    const docRef = await addDoc(collection(db, 'games'), {
       userId: userId,
-      tiles: gameData.tiles,
-      currentMove: gameData.currentMove,
-      players: gameData.players,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      tiles: gameData.tiles || [],
+      currentMove: gameData.currentMove || [],
+      players: gameData.players || [],
+      currentPlayer: gameData.currentPlayer || 1,
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
     
-    console.log('Gra zapisana!');
-    return gameRef.id;
+    console.log('Gra zapisana:', docRef.id);
+    return docRef.id;
   } catch (error) {
     console.error('Błąd zapisu:', error);
     throw error;
   }
 }
 
+export async function updateGame(gameId, gameData) {
+  try {
+    const gameRef = doc(db, 'games', gameId);
+    await updateDoc(gameRef, {
+      tiles: gameData.tiles || [],
+      currentMove: gameData.currentMove || [],
+      players: gameData.players || [],
+      currentPlayer: gameData.currentPlayer || 1,
+      updatedAt: new Date()
+    });
+    
+    console.log('Gra zaktualizowana:', gameId);
+  } catch (error) {
+    console.error('Błąd aktualizacji:', error);
+    throw error;
+  }
+}
+
 export async function loadLastGame(userId) {
   try {
-    const gamesRef = collection(db, 'games');
     const q = query(
-      gamesRef, 
+      collection(db, 'games'),
       where('userId', '==', userId),
       orderBy('updatedAt', 'desc'),
       limit(1)
@@ -46,13 +63,16 @@ export async function loadLastGame(userId) {
     const querySnapshot = await getDocs(q);
     
     if (querySnapshot.empty) {
+      console.log('Brak zapisanych gier');
       return null;
     }
     
-    const gameDoc = querySnapshot.docs[0];
+    const docSnap = querySnapshot.docs[0];
+    console.log('Wczytano grę:', docSnap.id);
+    
     return {
-      id: gameDoc.id,
-      ...gameDoc.data()
+      id: docSnap.id,
+      ...docSnap.data()
     };
   } catch (error) {
     console.error('Błąd wczytywania:', error);
@@ -62,23 +82,20 @@ export async function loadLastGame(userId) {
 
 export async function getAllGames(userId) {
   try {
-    const gamesRef = collection(db, 'games');
     const q = query(
-      gamesRef,
+      collection(db, 'games'),
       where('userId', '==', userId),
       orderBy('updatedAt', 'desc')
     );
     
     const querySnapshot = await getDocs(q);
     
-    const games = [];
-    querySnapshot.forEach((doc) => {
-      games.push({
-        id: doc.id,
-        ...doc.data()
-      });
-    });
+    const games = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
     
+    console.log(`Znaleziono ${games.length} gier`);
     return games;
   } catch (error) {
     console.error('Błąd pobierania gier:', error);
@@ -86,30 +103,33 @@ export async function getAllGames(userId) {
   }
 }
 
-export async function updateGame(gameId, gameData) {
+export async function deleteGame(gameId) {
   try {
-    const gameRef = doc(db, 'games', gameId);
-    
-    await updateDoc(gameRef, {
-      tiles: gameData.tiles,
-      currentMove: gameData.currentMove,
-      updatedAt: new Date().toISOString()
-    });
-    
-    console.log('Gra zaktualizowana!');
+    await deleteDoc(doc(db, 'games', gameId));
+    console.log('Gra usunięta:', gameId);
   } catch (error) {
-    console.error('Błąd aktualizacji:', error);
+    console.error('Błąd usuwania:', error);
     throw error;
   }
 }
 
-export async function deleteGame(gameId) {
+export async function getGame(gameId) {
   try {
-    const gameRef = doc(db, 'games', gameId);
-    await deleteDoc(gameRef);
-    console.log('Gra usunięta!');
+    const docRef = doc(db, 'games', gameId);
+    const docSnap = await getDoc(docRef);
+    
+    if (docSnap.exists()) {
+      console.log('Gra pobrana:', gameId);
+      return {
+        id: docSnap.id,
+        ...docSnap.data()
+      };
+    } else {
+      console.log('Gra nie istnieje:', gameId);
+      return null;
+    }
   } catch (error) {
-    console.error('Błąd usuwania:', error);
+    console.error('Błąd pobierania gry:', error);
     throw error;
   }
 }

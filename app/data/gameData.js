@@ -6,25 +6,25 @@ export const LETTER_VALUES = {
 };
 
 export const SPECIAL_CELLS = {
-  TW: [ // Triple Word
+  TW: [
     [0, 0], [0, 7], [0, 14],
     [7, 0], [7, 14],
     [14, 0], [14, 7], [14, 14]
   ],
-  DW: [ // Double Word
+  DW: [
     [1, 1], [2, 2], [3, 3], [4, 4],
     [1, 13], [2, 12], [3, 11], [4, 10],
     [13, 1], [12, 2], [11, 3], [10, 4],
     [13, 13], [12, 12], [11, 11], [10, 10],
     [7, 7]
   ],
-  TL: [ // Triple Letter
+  TL: [
     [1, 5], [1, 9],
     [5, 1], [5, 5], [5, 9], [5, 13],
     [9, 1], [9, 5], [9, 9], [9, 13],
     [13, 5], [13, 9]
   ],
-  DL: [ // Double Letter
+  DL: [
     [0, 3], [0, 11],
     [2, 6], [2, 8],
     [3, 0], [3, 7], [3, 14],
@@ -51,8 +51,8 @@ export function calculateWordScore(tiles) {
 
   tiles.forEach(tile => {
     let letterScore = LETTER_VALUES[tile.letter] || 0;
-    
     const cellType = getCellType(tile.row, tile.col);
+    
     if (cellType === 'TL') letterScore *= 3;
     if (cellType === 'DL') letterScore *= 2;
     if (cellType === 'TW') wordMultiplier *= 3;
@@ -64,11 +64,38 @@ export function calculateWordScore(tiles) {
   return score * wordMultiplier;
 }
 
+export function generatePlayerTiles() {
+  const letters = Object.keys(LETTER_VALUES);
+  const tiles = [];
+  
+  for (let i = 0; i < 7; i++) {
+    const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+    tiles.push({
+      id: `tile-${Date.now()}-${Math.random()}`,
+      letter: randomLetter,
+      value: LETTER_VALUES[randomLetter]
+    });
+  }
+  
+  return tiles;
+}
+
 export const initialGameData = {
   tiles: [],
   currentMove: [],
   players: [
-    { id: 1, name: 'Gracz 1', score: 0 },
-    { id: 2, name: 'Gracz 2', score: 0 }
-  ]
+    { 
+      id: 1, 
+      name: 'Gracz 1', 
+      score: 0,
+      hand: generatePlayerTiles()
+    },
+    { 
+      id: 2, 
+      name: 'Gracz 2', 
+      score: 0,
+      hand: generatePlayerTiles()
+    }
+  ],
+  currentPlayer: 1
 };

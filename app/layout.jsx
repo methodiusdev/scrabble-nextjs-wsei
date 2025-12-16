@@ -21,7 +21,7 @@ export default function RootLayout({ children }) {
             {children}
           </main>
           <footer className="text-center mt-5 mb-3 text-muted">
-            <small>© 2024 Projekt Scrabble - WSEI</small>
+            <small>© 2025 - Kyrylo Zhulin</small>
           </footer>
         </AuthProvider>
       </body>
